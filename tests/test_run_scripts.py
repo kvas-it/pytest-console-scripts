@@ -429,10 +429,10 @@ import sys
 print(sys.argv[1:])
         """
     )
-    with pytest.warns(match=r".*multiple arguments."):
+    with pytest.warns(Warning, match=r".*multiple arguments."):
         result = script_runner.run(console_script, 'A', 'B', check=True)
     assert result.stdout == "['A', 'B']\n"
-    with pytest.warns(match=r".*multiple arguments."):
+    with pytest.warns(Warning, match=r".*multiple arguments."):
         result = script_runner.run([console_script, 'C'], 'D', check=True)
     assert result.stdout == "['C', 'D']\n"
 
@@ -451,7 +451,9 @@ def test_ignore_universal_newlines(
     console_script: Path, script_runner: ScriptRunner
 ) -> None:
     expectation: dict[str, ContextManager[Any]] = {
-        'inprocess': pytest.warns(match=r"Keyword argument .* was ignored"),
+        'inprocess': pytest.warns(
+            Warning, match=r"Keyword argument .* was ignored"
+        ),
         'subprocess': contextlib.nullcontext(),
     }
     with expectation[script_runner.launch_mode]:
