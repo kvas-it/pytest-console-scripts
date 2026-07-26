@@ -11,6 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `script_runner` is now a session-scoped fixture.
   [#89](https://github.com/kvas-it/pytest-console-scripts/issues/89)
 
+### Removed
+- Dropped support for pytest older than 6.2.5. The declared floor of 4.0.0 was
+  never covered by the test suite, and pytest 6.2.5 is the oldest release that
+  runs on Python 3.10 and newer.
+  [#91](https://github.com/kvas-it/pytest-console-scripts/issues/91)
+
+### Fixed
+- The test suite no longer assumes pytest 7 or newer, and a new `oldest` tox
+  environment runs it against the minimum supported pytest.
+  [#91](https://github.com/kvas-it/pytest-console-scripts/issues/91)
+
 ## [1.4.1] - 2023-05-29
 
 ### Removed

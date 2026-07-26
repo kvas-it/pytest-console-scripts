@@ -16,6 +16,19 @@ jobs:
       - name: Lint with tox
         run: tox run -e lint
 
+  oldest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Tox
+        run: pip install tox
+      - name: Test against the oldest supported pytest
+        run: tox run -e oldest
+
   tests:
     runs-on: ${{ matrix.os }}
     strategy:
