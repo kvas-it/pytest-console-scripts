@@ -24,7 +24,7 @@ Requirements
 ------------
 
 - Python 3.8+, or PyPy3,
-- Pytest 4.0 or newer.
+- Pytest 6.2.5 or newer.
 
 Installation
 ------------
