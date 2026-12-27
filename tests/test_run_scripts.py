@@ -139,14 +139,27 @@ sys.exit(2)
 
 
 @pytest.mark.script_launch_mode('both')
+@pytest.mark.parametrize(
+    ('exit_value', 'message'),
+    [
+        ('"boom"', 'boom'),
+        ('ValueError("boom")', 'boom'),
+        ('b"boom"', "b'boom'"),
+        ('""', ''),
+    ],
+)
 def test_abnormal_exit(
-    console_script: Path, script_runner: ScriptRunner
+    console_script: Path,
+    script_runner: ScriptRunner,
+    exit_value: str,
+    message: str,
 ) -> None:
-    console_script.write_text('import sys;sys.exit("boom")')
+    console_script.write_text(f'import sys;sys.exit({exit_value})')
     result = script_runner.run(str(console_script))
     assert not result.success
+    assert result.returncode == 1
     assert result.stdout == ''
-    assert result.stderr == 'boom\n'
+    assert result.stderr == f'{message}\n'
 
 
 @pytest.mark.script_launch_mode('both')
