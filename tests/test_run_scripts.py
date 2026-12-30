@@ -4,6 +4,7 @@ from __future__ import annotations
 import contextlib
 import importlib
 import io
+import logging
 import os
 import sys
 from pathlib import Path
@@ -199,6 +200,44 @@ os.environ['FOO'] = 'baz'
     assert result.success
     assert result.stdout == 'bar\n'
     assert 'FOO' not in os.environ
+
+
+@pytest.mark.parametrize('failure', ['interrupt', 'missing-cwd'])
+def test_inprocess_restores_state_on_error(
+    console_script: Path, tmp_path: Path, failure: str
+) -> None:
+    """An escaping exception must not leave the test process modified."""
+    console_script.write_text('raise KeyboardInterrupt()')
+    cwd = os.getcwd()
+    env = os.environ.copy()
+    logger = logging.getLogger()
+    handlers, disabled, level = logger.handlers, logger.disabled, logger.level
+    try:
+        if failure == 'interrupt':
+            with pytest.raises(KeyboardInterrupt):
+                ScriptRunner.run_inprocess(
+                    [console_script], cwd=tmp_path, env={'FOO': 'bar'}
+                )
+        else:
+            with pytest.raises(FileNotFoundError):
+                ScriptRunner.run_inprocess(
+                    [console_script], cwd=tmp_path / 'missing',
+                    env={'FOO': 'bar'}
+                )
+        assert os.getcwd() == cwd
+        if os.environ != env:
+            pytest.fail("In-process runner did not restore the environment")
+        assert logger.handlers is handlers
+        assert logger.disabled == disabled
+        assert logger.level == level
+    finally:
+        # Restore the test runner even if the assertions above fail.
+        os.chdir(cwd)
+        os.environ.clear()
+        os.environ.update(env)
+        logger.handlers = handlers
+        logger.disabled = disabled
+        logger.setLevel(level)
 
 
 @pytest.mark.script_launch_mode('both')
