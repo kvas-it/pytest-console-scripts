@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Restore the working directory, environment, and root logger after an
+  interrupted in-process script or failed setup.
+
 ### Changed
 - `script_runner` is now a session-scoped fixture.
   [#89](https://github.com/kvas-it/pytest-console-scripts/issues/89)
