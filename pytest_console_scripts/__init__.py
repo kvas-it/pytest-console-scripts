@@ -189,11 +189,13 @@ def _patch_environ(new_environ: dict[str, str] | None) -> Iterator[None]:
         yield
         return
     old_environ = os.environ.copy()
-    os.environ.clear()
-    os.environ.update(new_environ)
-    yield
-    os.environ.clear()
-    os.environ.update(old_environ)
+    try:
+        os.environ.clear()
+        os.environ.update(new_environ)
+        yield
+    finally:
+        os.environ.clear()
+        os.environ.update(old_environ)
 
 
 @contextlib.contextmanager
@@ -204,8 +206,10 @@ def _chdir_context(new_dir: _StrOrPath | None) -> Iterator[None]:
         return
     old_cwd = os.getcwd()
     os.chdir(new_dir)
-    yield
-    os.chdir(old_cwd)
+    try:
+        yield
+    finally:
+        os.chdir(old_cwd)
 
 
 @contextlib.contextmanager
@@ -224,11 +228,13 @@ def _push_and_reset_logger() -> Iterator[None]:
     logger.handlers = []
     logger.disabled = False
     logger.setLevel(logging.NOTSET)
-    yield
-    # Restore logger to previous configuration
-    logger.handlers = old_handlers
-    logger.disabled = old_disabled
-    logger.setLevel(old_level)
+    try:
+        yield
+    finally:
+        # Restore logger to previous configuration
+        logger.handlers = old_handlers
+        logger.disabled = old_disabled
+        logger.setLevel(old_level)
 
 
 class ScriptRunner:
