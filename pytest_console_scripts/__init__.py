@@ -372,12 +372,13 @@ class ScriptRunner:
             try:
                 returncode = script()
             except SystemExit as exc:
-                returncode = 1
-                if isinstance(exc.code, str):
+                if exc.code is None:
+                    returncode = 0
+                elif isinstance(exc.code, int):
+                    returncode = exc.code
+                else:
                     stderr_stream.write(f'{exc}\n')
                     returncode = 1
-                else:
-                    returncode = exc.code
             except Exception:
                 returncode = 1
                 try:
