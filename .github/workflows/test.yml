@@ -2,15 +2,17 @@ name: Python package
 
 on:
   push:
-    branches: "*"
-    tags: "*.*.*"
+    branches: ["*"]
+    tags: ["*.*.*"]
   pull_request:
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04-arm
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Install Tox
         run: pip install tox
       - name: Lint with tox
@@ -20,35 +22,37 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13-dev", "pypy3.9", "pypy3.10"]
-        os: ["ubuntu-latest", "windows-latest"]
+        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15", "3.16-dev", "pypy3.9", "pypy3.10", "pypy3.11", "pypy3.12"]
+        os: ["ubuntu-24.04", "windows-latest"]
 
     steps:
-    - uses: actions/checkout@v4
-    - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v5
-      with:
-        python-version: ${{ matrix.python-version }}
-    - name: Install dependencies
-      run: |
-        pip install tox
-    - name: Test with tox
-      run: tox run -e py,report_ci
-    - uses: codecov/codecov-action@v4
-      with:
-        token: ${{ secrets.CODECOV_TOKEN }}
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install dependencies
+        run: |
+          pip install tox
+      - name: Test with tox
+        run: tox run -e py,report_ci
+      - uses: codecov/codecov-action@v7
 
   package:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04-arm
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Install build dependencies
         run: pip install --upgrade build
       - name: Build distributions
         run: python -m build
       - name: Upload packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: python-dist
           path: dist/*
@@ -63,10 +67,10 @@ jobs:
       name: release
       url: https://pypi.org/project/pytest-console-scripts/${{ github.ref_name }}/
     permissions:
-      id-token: write
+      id-token: write # OIDC token for attestation
     steps:
       - name: Download packages
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: python-dist
           path: dist/
